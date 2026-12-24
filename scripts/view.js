@@ -23,12 +23,12 @@ export const tile=(type,id,size=40)=>{
 const caption=(title,icon,extra='')=>'<div class="caption">'+ico(icon,20)+'<h3>'+title+'</h3>'+extra+'</div>'
 export function blank(title,desc='',icon='snowflake'){return '<div class="blank">'+ico(icon,28)+'<b>'+title+'</b><span>'+desc+'</span></div>'}
 export const tabs=[['概览','layout-grid'],['英雄与出装','swords'],['海克斯','gem'],['活跃时间','calendar-days'],['队友与对手','users'],['对局明细','list']]
-export const periods=[['all','全部记录'],['20','近 20 场'],['100','近 100 场'],['500','近 500 场'],['7d','近 7 天'],['30d','近 30 天'],['90d','近 90 天'],['year','今年']]
+export const periods=[['all','全部记录'],['1000','近 1,000 场有效局'],['20','近 20 场'],['100','近 100 场'],['500','近 500 场'],['7d','近 7 天'],['30d','近 30 天'],['90d','近 90 天'],['year','今年']]
 export const queueName=mode=>DB.queue?.[mode]||'模式 '+mode
 export const scopeName=scope=>scope==='hex'?'海克斯大乱斗':scope==='all'?'全部模式':queueName(scope)
 export const choose=(id,label,opts,value,icon='')=>'<label class="range">'+(icon?ico(icon,16):'')+'<select id="'+id+'" aria-label="'+esc(label)+'">'+opts.map(([v,l])=>'<option value="'+esc(v)+'" '+(String(value)===String(v)?'selected':'')+'>'+esc(l)+'</option>').join('')+'</select>'+ico('chevron-down',15)+'</label>'
 export function header(p,s,tab,period,stored,scope='all',visible=p.rows){
- const [name,line]=p.player.split('#'),defaultTitle=p.source==='demo'?'示例数据':p.source==='file'?'导入战报':p.source==='saved'?'本地档案':p.remote?'异地查询':p.channel==='regional'?'大区战绩':'客户端战绩'
+ const [name,line]=p.player.split('#'),defaultTitle=p.source==='demo'?'示例数据':p.source==='file'?'导入战报':p.source==='saved'?'本地档案':p.channel==='index'?'公开战报':p.direct?'实时查询':p.remote?'异地查询':p.channel==='regional'?'大区战绩':'客户端战绩'
  let f=s?.champs[0]?.id??visible[0]?.ch??p.rows[0]?.ch
  const datesLabel=visible.length?dt(visible.at(-1).ts,'YMD')+' – '+dt(visible[0].ts,'YMD'):'当前范围无记录'
  const months=[...new Set(p.rows.map(g=>dt(g.ts,'YM')))].map(x=>[x,x.replace('.',' 年 ')+' 月'])
@@ -36,7 +36,7 @@ export function header(p,s,tab,period,stored,scope='all',visible=p.rows){
  const scopes=[['all','全部模式 · '+fmt(p.rows.length)]]
  if(hexTotal)scopes.push(['hex','海克斯大乱斗 · '+fmt(hexTotal)])
  for(const q of queues)if(!modes.includes(q.id)||q.n!==hexTotal)scopes.push([q.id,queueName(q.id)+' · '+fmt(q.n)])
- const summary=p.source==='demo'?'演示数据':p.partial?'部分记录 · 可重试':p.source==='live'&&p.ended?'已查至末页':p.source==='live'&&p.cap?'客户端页已去重':'来源与范围'
+ const summary=p.source==='demo'?'演示数据':p.direct?(p.partial?'部分记录':p.channel==='index'?'已收录':'公开战绩'):p.partial?'部分记录 · 可重试':p.source==='live'&&p.ended?'已查至末页':p.source==='live'&&p.cap?'客户端页已去重':'来源与范围'
  return '<div class="identity">'+
  '<div class="face">'+tile('c',f,62)+'</div><div class="playerTitle"><div class="titleline"><h2>'+esc(name)+' <small>#'+esc(line)+'</small></h2><span class="tag '+(p.source==='demo'?'demo':'')+'">'+defaultTitle+'</span></div>'+
  '<div class="details"><span>'+esc(region(p.region))+'</span><i>·</i><span>'+datesLabel+'</span>'+(p.source==='demo'?'<i>·</i><span>虚构对局</span>':'')+'</div></div>'+

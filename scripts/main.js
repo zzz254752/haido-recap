@@ -40,7 +40,7 @@ function help(){
  modal('如何生成战报', '<div class="qa"><h4>怎么查询其他玩家？</h4><p>进入英雄联盟大厅，输入对方的完整游戏 ID，例如「提莫#12345」。可以查询当前大区中客户端允许查看的玩家，跨区和未公开的战绩可能无法读取。</p><h4>能看到多早的对局？</h4><p>按页读取大区返回的全部可见战绩。查询自己时，还会用本机游戏日志、回放与 WeGame 截图文件名中的对局编号补回旧局。过期或已不可见的记录可能缺失。点击模式旁的场次可查看覆盖范围。建议点「存到本机」。以后在同一个浏览器、同一个网址再次查询时，会自动合并新旧场次并去重。要换设备，请导出战绩文件后导入。</p><h4>本地档案会保存什么？</h4><p>只保存你主动选择的玩家和比赛统计，其他人的昵称会打码。你可以在本地档案中逐一删除。示例使用虚构对局，不会替代查询结果。</p><h4>战报能发给朋友吗？</h4><p>点「导出」保存竖版海报。也可以在「播放战报」里浏览每一页，或导出视频。分享前可隐藏游戏 ID。</p></div><div class="modBtns">'+button('connect','连接国服','plug','primary')+button('method','查看统计口径','info')+'</div>')
 }
 function method(){
- modal('数据来源与统计口径','<div class="qa"><h4>统计范围</h4><p>用已登录的客户端向腾讯当前大区逐页查询，遇到空页或重复页停止。仅本人的查询会核对本机留存的对局编号。服务端有保留范围，显示的是可核实的记录。按对局编号去重，支持全部模式、海克斯大乱斗和各模式筛选。时长不足 4 分钟、重开、未正常结算或胜负不明的比赛仅列在明细，不计入统计。训练和自定义可能缺少十人详情。按北京时间划分自然日。</p><h4>胜率与 KDA</h4><p>胜率为胜场除以有效场次。KDA 为总击杀加总助攻，再除以总死亡，死亡为 0 时分母取 1。胜负以每局最终结果为准。战斗称号按五杀、连胜、承伤、助攻等规则生成，仅供娱乐。</p><h4>海克斯、装备与同场玩家</h4><p>按终局持有的强化和装备统计，局内替换的强化可能没有记录。仅完整十人详情参与队友、流派与参团统计。AP、物理流派按至少两件对应属性成装估计，未知装备不会强行归类。参团率为总击杀助攻之和占团队击杀数的比例。没有官方隐藏分。</p><h4>素材和声明</h4><p>英雄和装备资料来自 <a target="_blank" rel="noreferrer" href="https://developer.riotgames.com/docs/lol#data-dragon">Riot Data Dragon 16.24.1</a>，强化资料来自 <a href="https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/zh_cn/v1/cherry-augments.json" target="_blank" rel="noreferrer">CommunityDragon</a>，可能与游戏更新存在时间差。图标使用 Lucide，数字字体使用 Space Grotesk。海斗档案与腾讯及 Riot Games 无隶属或合作关系，相关游戏内容归各自权利人所有。</p></div>')
+ modal('数据来源与统计口径','<div class="qa"><h4>最近 1,000 场海斗</h4><p>先按对局编号去重，筛选海克斯大乱斗，排除重开、短局及未结算对局，再按时间从新到旧取最多 1,000 场。可见场次不足时按实际数量计算。切换到「全部记录」可以查看已取得的更多历史。</p><h4>统计范围</h4><p>用已登录的客户端向腾讯当前大区逐页查询，遇到空页或重复页停止。仅本人的查询会核对本机留存的对局编号。服务端有保留范围，显示的是可核实的记录。按对局编号去重，支持全部模式、海克斯大乱斗和各模式筛选。时长不足 4 分钟、重开、未正常结算或胜负不明的比赛仅列在明细，不计入统计。训练和自定义可能缺少十人详情。按北京时间划分自然日。</p><h4>胜率与 KDA</h4><p>胜率为胜场除以有效场次。KDA 为总击杀加总助攻，再除以总死亡，死亡为 0 时分母取 1。胜负以每局最终结果为准。战斗称号按五杀、连胜、承伤、助攻等规则生成，仅供娱乐。</p><h4>海克斯、装备与同场玩家</h4><p>按终局持有的强化和装备统计，局内替换的强化可能没有记录。仅完整十人详情参与队友、流派与参团统计。AP、物理流派按至少两件对应属性成装估计，未知装备不会强行归类。参团率为总击杀助攻之和占团队击杀数的比例。没有官方隐藏分。</p><h4>素材和声明</h4><p>英雄和装备资料来自 <a target="_blank" rel="noreferrer" href="https://developer.riotgames.com/docs/lol#data-dragon">Riot Data Dragon 16.24.1</a>，强化资料来自 <a href="https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/zh_cn/v1/cherry-augments.json" target="_blank" rel="noreferrer">CommunityDragon</a>，可能与游戏更新存在时间差。图标使用 Lucide，数字字体使用 Space Grotesk。海斗档案与腾讯及 Riot Games 无隶属或合作关系，相关游戏内容归各自权利人所有。</p></div>')
 }
 function openDemo(scroll=true){
  close();active?.abort();active=null;busy(false);input.value="";el("clear").hidden=true;p=sample();stored=false;tab=0;period='all';scope='all';el('error').hidden=true;render(true,scroll)
@@ -49,7 +49,7 @@ function setError(message,helpAct=''){
  el('error').innerHTML=esc(message)+(helpAct?button(helpAct,'查看连接','plug','linkbtn'):'')
  el('error').hidden=false
 }
-function clearError(){el('error').hidden=true}
+function clearError(){el('error').hidden=true;el('error').replaceChildren()}
 function busy(on){
  el('loading').hidden=!on
  el('submit').disabled=on
@@ -72,12 +72,13 @@ async function lookup(id,update=false){
  last=id
  const a=new AbortController();active=a
  busy(true)
- progress('正在查找玩家',local?'连接本机英雄联盟客户端':'查找已配对电脑和本机档案',4)
+ progress('正在查找玩家',local?'连接本机英雄联盟客户端':'按完整游戏 ID 核对公开战报与本机档案',4)
  try{
   if(!local){
    const data=await portal.remote(id,progress,a.signal,update)
    if(a.signal.aborted)return
    if(data.source==='saved'){active=null;await use(data,true);return}
+   if(data.direct){active=null;await use(data,false);return}
    const old=await saved(data.player).catch(()=>null)
    if(a.signal.aborted)return
    const result=combine(data,old)
@@ -95,14 +96,20 @@ async function lookup(id,update=false){
   stored=false
   if(previous&&previous.region===data.region){try{await remember(p);stored=true}catch{toast('本机档案更新失败，可手动导出备份。')}}
   if(a.signal.aborted)return
-  status('ok');tab=0;period='all';scope=initialMode(p)
+  status('ok');tab=0;period=initialPeriod(p);scope=initialMode(p)
   input.value=p.player;el('clear').hidden=false
   busy(false);render(true,true)
  }catch(e){
   if(a.signal.aborted||e.message==='cancel')return
   if(!local){
-   if(e.message==='need_pc'&&id&&!update&&palm.openByPlayer(id))return
-   if(!portal.problem(e.message))setError(msgs[e.message]||msgs.relay)
+   if(['need_pc','not_indexed','service_off','directory_down'].includes(e.message)&&id&&!update&&palm.openByPlayer(id))return
+   if(!portal.problem(e.message)){
+    busy(false);active=null
+    const message=msgs[e.message]||msgs.relay
+    setError(message)
+    el('profile').hidden=true
+    el('panel').innerHTML='<div class="publicEmpty">'+ico('search',27)+'<h2>'+esc(id||'我的战报')+'</h2><p>'+esc(e.message==='not_indexed'?'未收录不代表没有比赛。可用自己的战绩文件生成完整战报，也可用掌盟截图生成总结。':message)+'</p><div class="modBtns">'+button('import','导入战绩文件','upload','primary')+button('palm','掌盟截图','image')+button('connect','配对自己的电脑','plug-zap')+button('demo','查看示例','circle-play')+'</div></div>'
+   }
    return
   }
   const code=e.message,link=['absent','offline','rights','bridge','restart','unavailable','windows','login'].includes(code)
@@ -114,7 +121,8 @@ async function lookup(id,update=false){
   else if(id&&await saved(id).catch(()=>null))modal('暂时无法更新','<p>'+esc(message)+'</p><div class="modBtns">'+button('fallback','查看已保存的战报','archive','primary')+'</div>')
  }finally{if(active===a){busy(false);active=null}}
 }
-function initialMode(data){return data.rows.some(isHex)?'hex':'all'}
+function initialMode(data){return data.rows.some(g=>isHex(g)&&!g.incomplete)?'hex':'all'}
+function initialPeriod(data){return initialMode(data)==='hex'?'1000':'all'}
 function filtered(){
  return pickPeriod(pickMode(p.rows,scope),period)
 }
@@ -136,30 +144,42 @@ function render(reset=true,scroll=false){
  else{
 
   if(p.remote)info.push('已由配对电脑只读查询，仅在当前浏览器显示。')
-  if(p.source==='live')info.push((p.channel==='regional'?'大区战绩':'客户端')+' '+fmt(p.serverN)+' 场'+(p.localN?'，本机补回 '+fmt(p.localN)+' 场':'')+(p.extra?'，存档另有 '+fmt(p.extra)+' 场':'')+'。')
+  if(p.direct)info.push((p.channel==='index'?'已收录公开战报':'公开战绩服务')+' · 数据截至 '+dt(p.updated,'YMD')+'。仅保留最近不超过 1,000 场有效海斗。')
+  else if(p.source==='live')info.push((p.channel==='regional'?'大区战绩':'客户端')+' '+fmt(p.serverN)+' 场'+(p.localN?'，本机补回 '+fmt(p.localN)+' 场':'')+(p.extra?'，存档另有 '+fmt(p.extra)+' 场':'')+'。')
   info.push('去重后共 '+fmt(p.rows.length)+' 场，含 '+fmt(p.rows.filter(isHex).length)+' 场海克斯大乱斗。')
   if(s)info.push('当前范围内 '+fmt(s.full)+' 场有十人详情。')
   if(p.unavailable)info.push(p.unavailable+' 条本机旧记录无法核实。')
   if(p.issues?.length)info.push(p.issues.join('。')+'。')
  }
- const interrupted=p.partial||p.cap||p.channel==='client'&&p.source==='live'
+ const interrupted=!p.direct&&(p.partial||p.cap||p.channel==='client'&&p.source==='live')
  el('panel').innerHTML='<div class="reportBody" role="tabpanel">'+
+ (p.direct?'<div class="coverage">'+ico('info',16)+'<span>'+esc(publicNote(p))+'</span>'+button('coverage','查看范围','','more')+'</div>':'')+
  (interrupted?'<div class="coverage">'+ico('info',16)+'<span>'+(p.partial?'查询中断，已显示能核实的对局。':'大区历史暂不可用，仅展示客户端和本机能核实的对局。')+'</span>'+button('refresh','重新查询','','more')+'</div>':'')+
  renderPanel(s,tab,visible)+'</div><div class="sourceNote">'+ico('info',16)+'<span>'+esc(info.join(' '))+'</span></div>'
  if(scroll)el('dashboard').scrollIntoView({behavior:'smooth',block:'start'})
 }
+function publicNote(data){
+ const n=data.serverN
+ const detail=data.channel==='index'?'收录于 '+dt(data.updated,'YMD')+'。':'已核对 '+fmt(data.seen)+' 场可见对局。'
+ return detail+(data.partial?'数据源未返回完整历史，本次核实 '+fmt(n)+' 场有效海斗。':n===1000?'已取得最近 1,000 场有效海斗。':'实际取得 '+fmt(n)+' 场有效海斗，按实有场次统计。')
+}
 function coverage(){
  const count=visible.filter(r=>r.incomplete).length
  const live=p.source==='live'
- const source=live?(p.channel==='regional'?'腾讯大区战绩':'本机客户端'):p.source==='demo'?'虚构示例':p.source==='file'?'导入的本机文件':'已保存的档案'
+ const source=p.direct?(p.channel==='index'?'已收录公开战报':'实时公开战绩'):live?(p.channel==='regional'?'腾讯大区战绩':'本机客户端'):p.source==='demo'?'虚构示例':p.source==='file'?'导入的本机文件':'已保存的档案'
  const groups=[[source,live?p.serverN:p.rows.length]]
+ if(p.direct&&p.seen>p.serverN)groups.unshift(['检查过的对局',p.seen])
  if(live&&p.own)groups.push(['本机旧局补回',p.localN])
  if(p.extra)groups.push(['历史存档追加',p.extra])
- groups.push(['合并去重后',p.rows.length],['当前筛选',visible.length],['短局、重开或未结算',count],['计入统计',visible.length-count])
+ if(!p.direct){
+  groups.push(['有效海斗记录',settled(p.rows.filter(isHex)).length])
+  groups.push(['合并去重后',p.rows.length],['当前筛选',visible.length],['短局、重开或未结算',count])
+ }else if(p.serverN!==visible.length)groups.push(['当前筛选',visible.length])
+ groups.push(['计入统计',visible.length-count])
  modal('数据覆盖范围','<p>'+dt(p.rows.at(-1).ts,'YMD')+' 至 '+dt(p.rows[0].ts,'YMD')+' · '+esc(region(p.region))+'</p>'+
  '<div class="sourceList">'+groups.map(([n,k])=>'<div><span>'+n+'</span><b>'+fmt(k)+' 场</b></div>').join('')+'</div>'+
  '<div class="qa">'+
- (live?'<p>'+(p.ended?'已逐页查到大区服务返回空页。更早未开放或已过期的记录可能缺失。':p.partial?'本次未能查到末页，重新查询可继续补全。':'客户端只提供近期记录，大区历史未读完。')+'</p>':'')+
+ (p.direct?'<p>'+esc(publicNote(p))+' 同场其他玩家匿名显示。</p>':live?'<p>'+(p.ended?'已逐页查到大区服务返回空页。更早未开放或已过期的记录可能缺失。':p.partial?'本次未能查到末页，重新查询可继续补全。':'客户端只提供近期记录，大区历史未读完。')+'</p>':'')+
  (live&&p.own?'<p>用游戏电脑留存的游戏日志、回放和 WeGame 截图文件名查对局编号，再向游戏客户端核实玩家身份。没有读取截图内容。'+(p.unavailable?'有 '+p.unavailable+' 条编号无法核实，未收录。':'')+'</p>':'')+
  (p.source==='demo'?'<p>示例包含虚构对局，输入游戏 ID 后查看真实记录。</p>':(local?'<p>存到本机后，同浏览器下再次查询会自动合并新旧记录。建议定期导出 JSON 备份。</p>':'<p>点「存到本机」保留在当前浏览器。换设备请先导出 JSON 文件。</p>'))+
  '</div><div class="modBtns">'+button('method','统计口径','info')+(live?button('refresh','更新战绩','refresh-cw','primary'):'')+'</div>')
@@ -179,7 +199,7 @@ async function archives(){
 }
 async function use(data,keep=true){
  if(!data){toast('该记录已失效');return}
- close();active?.abort();active=null;busy(false);stored=keep;p=data;tab=0;period='all';scope=initialMode(p);clearError();input.value=p.player;el('clear').hidden=false;render(true,true)
+ close();active?.abort();active=null;busy(false);stored=keep;p=data;tab=0;period=initialPeriod(p);scope=initialMode(p);clearError();input.value=p.player;el('clear').hidden=false;render(true,true)
 }
 async function importFile(f){
  if(!f)return
@@ -273,7 +293,7 @@ document.addEventListener('click',async ev=>{
 dlg.addEventListener('click',ev=>{if(ev.target===dlg)close()})
 document.addEventListener('change',ev=>{
  const t=ev.target
- if(t.id==='queue'){scope=t.value;render()}
+ if(t.id==='queue'){scope=t.value;if(period==='1000'&&scope!=='hex')period='all';render()}
  if(t.id==='period'){period=t.value;render()}
  if(t.id==='rankSort'){limit=24;sortTable()}
  if(['outcomes','chFilter','order'].includes(t.id)){page=1;historyTable()}

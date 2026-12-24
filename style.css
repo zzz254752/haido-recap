@@ -201,3 +201,10 @@ footer .footTools button{font-size:.88rem}
  #dialog .sourceBtn{flex-wrap:wrap}
 }
 
+.publicEmpty{display:grid;gap:15px;justify-items:center;border:1px solid #273853;border-radius:22px;background:#0e182b;text-align:center;padding:50px 22px}
+.publicEmpty>svg{color:var(--aqua)}
+.publicEmpty h2{font-size:1.45rem;overflow-wrap:anywhere;max-width:100%;margin:0}
+.publicEmpty p{max-width:560px;line-height:1.8;font-size:.96rem;color:var(--muted);margin:0}
+.publicEmpty .modBtns{margin-top:8px;justify-content:center}
+@media(max-width:550px){.publicEmpty{padding:28px 16px}.publicEmpty .modBtns{display:grid;width:100%;grid-template-columns:1fr 1fr}.publicEmpty .modBtns button{justify-content:center;padding:9px 5px;font-size:.83rem}}
+

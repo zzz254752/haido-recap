@@ -17,10 +17,13 @@ const int=(v,m=1e8)=>Number.isSafeInteger(v)&&v>=0&&v<=m?v:0
 const ids=(a,n)=>Array.isArray(a)?a.slice(0,n).map(x=>int(x,999999)).filter(Boolean):[]
 const uniq=arr=>[...new Set(arr)]
 export const isHex=g=>modes.includes(g.mode)||g.hex===true
-export const settled=rows=>rows.filter(g=>!g.incomplete)
+export const settled=rows=>rows.filter(g=>!g.incomplete&&g.sec>=240)
+export const HEX_LIMIT=1000
+export function verifiedHex(rows){return settled(merge(rows).filter(isHex)).slice(0,HEX_LIMIT)}
 export const pickMode=(rows,scope)=>scope==='all'?rows:rows.filter(g=>scope==='hex'?isHex(g):String(g.mode)===scope)
 export function pickPeriod(rows,period,now=Date.now()){
  if(period==='all')return rows
+ if(period==='1000')return settled(rows).slice(0,HEX_LIMIT)
  if(period==='20'||period==='100'||period==='500')return rows.slice(0,Number(period))
  if(period==='year')return rows.filter(g=>dt(g.ts,'day').slice(0,4)===dt(now,'day').slice(0,4))
  if(/^\d{4}\.\d\d$/.test(period))return rows.filter(g=>dt(g.ts,'YM')===period)
@@ -44,7 +47,7 @@ export function merge(...sets){
   if(old?.others&&!g.others)g.others=old.others
   byId.set(g.id,g)
  }
- return Array.from(byId.values()).sort((a,b)=>b.ts-a.ts)
+ return Array.from(byId.values()).sort((a,b)=>b.ts-a.ts||b.id.length-a.id.length||b.id.localeCompare(a.id))
 }
 export function readArchive(input){
  if(!['hex-recap/1','hex-recap/2'].includes(input?.format)||!Array.isArray(input.rows)||!validID(input.player))throw Error('bad_file')
@@ -137,5 +140,3 @@ export function sample(){
  }
  return {player:'极光小狐狸#2026',source:'demo',level:218,region:'HN1',rows:merge(games),seen:128,updated:Date.UTC(2026,11,19)}
 }
-
-

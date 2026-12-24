@@ -3,9 +3,10 @@ import {dt,validID} from './core.js'
 import {ask,local,fetchReport,saved,storedProfiles} from './data.js'
 import {join,newCode,host,compact,isCode,leave,supported,remoteLookup,OFFER,LIFE} from './transfer.js'
 import {PUBLIC_SITE} from './site.js'
+import {directoryLookup,availability} from './directory.js'
 
 const sessionKey='haido-session-v1'
-const matches={old_browser:'浏览器不支持安全配对，请用新版 Edge、Chrome 或 Safari 打开。',pair_code:'请输入电脑上完整的 26 位配对码。',pair_invalid:'配对信息不匹配，请重新在游戏电脑上生成配对码。',pair_timeout:'没有收到游戏电脑的回应。请确认配对码有效、电脑已联网且配对页仍开着。',pair_expired:'配对已到期，请重新在电脑上配对。',relay:'暂时连不上战报传输服务。请稍后重试，或在电脑上导出 JSON 文件后导入。',too_large:'战报过大，请在游戏电脑上导出 JSON 后导入。',cancel:'已取消。'}
+const matches={not_indexed:'没有找到这个 ID 的公开战报。当前未接入可实时查询的国服数据源。',directory_down:'暂时无法加载公开战报库，请检查网络后重试。',service_off:'实时战绩服务暂时离线，请稍后再试。',service_busy:'战绩服务正在处理其他查询，请稍后再试。',limited:'暂时没有可确认的记录，请稍后重试。',no_mode:'可见记录中没有已正常结算的海斗对局。',old_browser:'浏览器不支持安全配对，请用新版 Edge、Chrome 或 Safari 打开。',pair_code:'请输入电脑上完整的 26 位配对码。',pair_invalid:'配对信息不匹配，请重新在游戏电脑上生成配对码。',pair_timeout:'没有收到游戏电脑的回应。请确认配对码有效、电脑已联网且配对页仍开着。',pair_expired:'配对已到期，请重新在电脑上配对。',relay:'暂时连不上战报传输服务。请稍后重试，或在电脑上导出 JSON 文件后导入。',too_large:'战报过大，请在游戏电脑上导出 JSON 后导入。',cancel:'已取消。'}
 const dl='<a class="subbtn" href="./HexReport-Windows.zip" download>'+ico('download')+'下载 Windows 连接器</a>'
 const t=x=>dt(x,'YMD')+' '+dt(x,'time')
 const showCode=s=>s.match(/.{1,5}/g).join(' ')
@@ -16,7 +17,7 @@ const session=()=>{try{
 export function setupPortal(ui){
  const {modal,close,toast,check,msgs,connection,cred,archives,focus}=ui
  Object.assign(msgs,matches)
- let peer=local?null:session(),desktop=null,code='',lastId=undefined,joining=null
+ let access=null,peer=local?null:session(),desktop=null,code='',lastId=undefined,joining=null
  const readQr=()=>{
   if(local)return false
   const match=/^#pair=([2-9A-HJ-NP-Z]{26})$/.exec(location.hash)
@@ -40,14 +41,23 @@ export function setupPortal(ui){
   const b=el('status')
   b.classList.toggle('ready',!!paired)
   b.innerHTML=(paired?'<i></i>':ico('plug-zap',16))+(paired?'已配对':'配对电脑')
-  el('cloudHint').textContent=paired?'已配对游戏电脑，可查询当前大区的可见战绩。':'免登录 · 配对 WeGame 游戏电脑，或导入掌盟战绩。'
+  let hint='输入完整 ID 查已收录的公开战报，最多 1,000 场海斗。'
+  if(access&&!access.offline){
+   if(access.until>Date.now())hint='输入 ID 查公开海斗，最多 1,000 场 · 经 ppng.io 加密传送'
+   else if(!access.count)hint='国服实时查询未开启 · 可查本机存档或导入战绩'
+   else hint='已收录 '+access.count.toLocaleString('zh-CN')+' 份公开战报 · 最多 1,000 场海斗'
+  }
+  el('cloudHint').textContent=paired?'已配对游戏电脑，可查询当前大区的可见战绩。':hint
  }
  function init(){
   repaint()
   if(!local){
+   const refreshAccess=()=>availability().then(a=>{access=a;repaint()}).catch(()=>{})
+   refreshAccess()
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAccess()})
    if(code)connect()
    addEventListener('hashchange',()=>{if(readQr()&&!joining)connect()})
-   setInterval(()=>{if(peer&&peer.expires<=Date.now()){clearPeer();toast(matches.pair_expired)}},15000)
+   setInterval(()=>{if(peer&&peer.expires<=Date.now()){clearPeer();toast(matches.pair_expired)}if(access?.until&&access.until<=Date.now()){access.until=0;repaint()}},15000)
   }else{
    addEventListener('pagehide',disconnectHost)
   }
@@ -148,11 +158,17 @@ export function setupPortal(ui){
  }
  async function remote(id,progress,signal,update=false){
   if(!peer||peer.expires<=Date.now()){
-   if(!update){
-    if(id!==null){const old=await saved(id).catch(()=>null);if(old)return old}
-    else if((await storedProfiles().catch(()=>[])).length)throw Error('choose_saved')
+   if(id!==null){
+    if(!validID(id))throw Error('invalid')
+    if(!update){
+     const old=await saved(id).catch(()=>null)
+     if(old)return old
+    }
+    lastId=id
+    return directoryLookup(id,progress,signal)
    }
-   lastId=id;throw Error('need_pc')
+   if(!update&&(await storedProfiles().catch(()=>[])).length)throw Error('choose_saved')
+   lastId=null;throw Error('need_pc')
   }
   try{return await remoteLookup(peer,id,progress,signal)}
   catch(e){if(['changed','expired','absent','restart','offline','session','login','rights'].includes(e.message))clearPeer();throw e}
@@ -166,7 +182,7 @@ export function setupPortal(ui){
   return false
  }
  function help(){
-  modal('如何生成海斗总结','<div class="qa"><h4>用掌上英雄联盟</h4><p>打开掌盟的端游战绩列表，截取海克斯大乱斗场次，在本站点「掌盟截图」。识别后请核对英雄、胜负和击杀/死亡/助攻。图片在本设备上处理。</p><h4>用 WeGame 电脑</h4><p>用 QQ 进入英雄联盟大厅，打开连接器并配对。再在手机输入完整「名字#编号」。只能查询当前区允许查看的战绩，隐藏和已过期记录可能缺失。</p><h4>电脑不在身边</h4><p>在「我的档案」查看已保存的记录，或导入旧版本导出的 JSON 文件。未配对的浏览器不会自动获取游戏数据。</p><h4>隐私与退出</h4><p>不用注册，无需输入 QQ 凭据。仅当主动配对后，查询和战报会通过 ppng.io 加密传送，服务可看到网络地址与数据量。点击「已配对」可断开。记得在共享电脑上移除本机档案。</p></div><div class="modBtns">'+button('method','统计口径','info')+button('connect','配对电脑','plug-zap','primary')+'</div>')
+  modal('如何生成海斗总结','<div class="qa"><h4>用游戏 ID 查询</h4><p>输入完整的「名字#编号」，优先查本机档案和已收录的公开战报。只有取得公开战绩的数据源在线时才能查未收录的玩家。按时间从新到旧选取最多 1,000 场有效海斗，实际数量取决于数据范围和公开状态。</p><h4>用掌上英雄联盟</h4><p>打开掌盟的端游战绩列表，截取海克斯大乱斗场次，在本站点「掌盟截图」。识别后请核对英雄、胜负和击杀/死亡/助攻。图片在本设备上处理。</p><h4>用 WeGame 电脑</h4><p>用 QQ 进入英雄联盟大厅，打开连接器并配对。再在手机输入完整「名字#编号」。只能查询当前区允许查看的战绩，隐藏和已过期记录可能缺失。</p><h4>电脑不在身边</h4><p>在「我的档案」查看已保存的记录，或导入旧版本导出的 JSON 文件。记录不足时，页面只展示实际取得的场次。</p><h4>隐私与退出</h4><p>不用注册，无需输入 QQ 凭据。实时查询或配对时，游戏 ID 和战报通过 ppng.io 加密传送。中转服务可看到网络地址、时间与数据量。点击「已配对」可断开。记得在共享电脑上移除本机档案。</p></div><div class="modBtns">'+button('method','统计口径','info')+button('connect','配对电脑','plug-zap','primary')+'</div>')
  }
  return {init,connect,remote,help,problem,disconnectHost,
   actions:{localPair,offer,join:joinPC,async copyCode(){if(!desktop?.code)return;try{await navigator.clipboard.writeText(desktop.code);toast('配对码已复制。请勿分享给其他人。')}catch{toast('请选中配对码长按复制。')}},

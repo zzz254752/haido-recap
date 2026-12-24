@@ -16,7 +16,7 @@ const isId=s=>typeof s==='string'&&/^[a-f0-9]{32}$/.test(s)
 const wait=t=>new Promise(r=>setTimeout(r,t))
 const safeInt=n=>Number.isSafeInteger(n)&&n>=0&&n<10000000?n:0
 export function supported(){return !!globalThis.crypto?.subtle&&typeof AbortController==='function'}
-async function makeBox(code){
+export async function makeBox(code){
  if(!isCode(code))fail('pair_code')
  if(!supported())fail('old_browser')
  const base=await crypto.subtle.importKey('raw',b(code),'HKDF',false,['deriveKey'])
@@ -24,7 +24,7 @@ async function makeBox(code){
  const root=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',b('hex-report/route/'+code))))
  return {root,key}
 }
-async function collect(stream,max){
+export async function collect(stream,max){
  const r=stream.getReader(),parts=[];let n=0
  try{
   while(true){
@@ -59,7 +59,7 @@ async function unpack(box,tag,raw,max){
   return JSON.parse(decode.decode(bytes))
  }catch(e){fail(e.message==='too_large'?'too_large':'pair_invalid')}
 }
-async function io(box,tag,signal,ms,obj,max=8192,zip=false){
+export async function io(box,tag,signal,ms,obj,max=8192,zip=false){
  const send=obj!==undefined
  const address=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',b(box.root+'/'+tag))))
  const body=send?await pack(box,tag,obj,zip):undefined
