@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090e1b">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="输入英雄联盟游戏 ID，查看海克斯大乱斗个人战报，回顾常用英雄、高光时刻和并肩作战的队友。">
+<title>海斗档案 · 英雄联盟海克斯大乱斗战报</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://ppng.io; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<link rel="icon" href="assets/logo.svg">
+<link rel="preload" as="image" href="assets/aurora.png">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/space.woff2">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="scripts/main.js"></script>
+</head>
+<body>
+<header><div class="wrap navbar">
+<a class="brand" href="./"><img width="32" height="34" alt="" src="assets/logo.svg">海斗档案</a>
+<nav aria-label="主要导航"><a class="active" href="#search">战报查询</a><button data-act="saved" id="savedNav">我的档案</button></nav>
+<div class="utils"><button class="localConnect" data-act="localPair" id="localPair" hidden>异地配对</button><button class="status" id="status" data-act="connect">配对电脑</button><button data-act="help" aria-label="使用帮助"><span data-ico="circle-help"></span><span class="hide-sm">使用帮助</span></button></div>
+</div></header>
+<main>
+<section id="search" class="mast">
+<div class="wrap"><div class="intro">
+<div class="kicker"><i></i>英雄联盟 <b>✦</b> 海克斯大乱斗</div>
+<h1>我的<span>海斗战报</span></h1>
+<p id="cloudHint">免登录 · 配对 WeGame 游戏电脑，或导入掌盟战绩。</p>
+<form id="lookup" novalidate>
+<div class="field"><span data-ico="search"></span><input id="player" name="id" maxlength="46" aria-label="游戏 ID，名字加井号和编号" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="游戏 ID，如 提莫#12345"><button type="button" id="clear" aria-label="清空输入" hidden data-act="clear"><span data-ico="x"></span></button><button type="submit" class="primary" id="submit">生成战报</button></div>
+<div id="error" role="alert" hidden></div>
+</form>
+<div class="shortcuts"><button data-act="self"><span data-ico="user-round"></span>我的战报</button><i></i><button data-act="palm"><span data-ico="image"></span>掌盟截图</button><i></i><button data-act="import"><span data-ico="upload"></span>导入文件</button></div>
+</div></div>
+</section>
+<noscript>请启用浏览器 JavaScript 后再打开海斗档案。</noscript>
+<section class="wrap dashboard" id="dashboard" aria-label="战报内容"><div id="loading" aria-live="polite" hidden></div><div id="profile"></div><div id="panel"></div></section>
+</main>
+<footer class="wrap"><div><img width="22" alt="" src="assets/logo.svg">海斗档案 <span>·</span> 英雄联盟非官方玩家工具</div><div class="footTools"><button data-act="demo">战报示例</button><button data-act="help">使用帮助</button><button data-act="method">统计口径</button></div></footer>
+<dialog id="dialog"><div id="dialogInner"></div></dialog>
+<dialog id="story" aria-label="竖屏战报"><div id="stage"></div></dialog>
+<input id="palmPhotos" type="file" accept="image/png,image/jpeg,image/webp" hidden multiple>
+<input id="import" hidden type="file" accept="application/json,.json">
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
