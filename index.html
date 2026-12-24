@@ -7,11 +7,23 @@
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="输入英雄联盟游戏 ID，查看海克斯大乱斗个人战报，回顾常用英雄、高光时刻和并肩作战的队友。">
 <title>海斗档案 · 英雄联盟海克斯大乱斗战报</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://ppng.io; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://ppng.io; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="assets/logo.svg">
-<link rel="preload" as="image" href="assets/aurora.png">
+<link rel="preload" as="image" fetchpriority="low" href="assets/aurora.png">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/space.woff2">
 <link rel="stylesheet" href="style.css">
+<link rel="preload" href="assets/catalog.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="scripts/core.js">
+<link rel="modulepreload" href="scripts/view.js">
+<link rel="modulepreload" href="scripts/data.js">
+<link rel="modulepreload" href="scripts/palm.js">
+<link rel="modulepreload" href="scripts/story.js">
+<link rel="modulepreload" href="scripts/portal.js">
+<link rel="modulepreload" href="scripts/icons.js">
+<link rel="modulepreload" href="scripts/transfer.js">
+<link rel="modulepreload" href="scripts/ocr-lines.js">
+<link rel="modulepreload" href="scripts/palm-data.js">
+<link rel="modulepreload" href="scripts/site.js">
 <script type="module" src="scripts/main.js"></script>
 </head>
 <body>
@@ -25,9 +37,9 @@
 <div class="wrap"><div class="intro">
 <div class="kicker"><i></i>英雄联盟 <b>✦</b> 海克斯大乱斗</div>
 <h1>我的<span>海斗战报</span></h1>
-<p id="cloudHint">免登录 · 配对 WeGame 游戏电脑，或导入掌盟战绩。</p>
+<p id="cloudHint" role="status">正在加载战报工具… <a href="">重新加载</a></p>
 <form id="lookup" novalidate>
-<div class="field"><span data-ico="search"></span><input id="player" name="id" maxlength="46" aria-label="游戏 ID，名字加井号和编号" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="游戏 ID，如 提莫#12345"><button type="button" id="clear" aria-label="清空输入" hidden data-act="clear"><span data-ico="x"></span></button><button type="submit" class="primary" id="submit">生成战报</button></div>
+<div class="field"><span data-ico="search"></span><input id="player" disabled maxlength="46" aria-label="游戏 ID，名字加井号和编号" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="游戏 ID，如 提莫#12345"><button type="button" id="clear" aria-label="清空输入" hidden data-act="clear"><span data-ico="x"></span></button><button type="submit" class="primary" id="submit" disabled>请稍候</button></div>
 <div id="error" role="alert" hidden></div>
 </form>
 <div class="shortcuts"><button data-act="self"><span data-ico="user-round"></span>我的战报</button><i></i><button data-act="palm"><span data-ico="image"></span>掌盟截图</button><i></i><button data-act="import"><span data-ico="upload"></span>导入文件</button></div>

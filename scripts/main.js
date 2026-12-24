@@ -95,7 +95,7 @@ async function lookup(id,update=false){
   stored=false
   if(previous&&previous.region===data.region){try{await remember(p);stored=true}catch{toast('本机档案更新失败，可手动导出备份。')}}
   if(a.signal.aborted)return
-  status('ok');tab=0;period='all';scope='all'
+  status('ok');tab=0;period='all';scope=initialMode(p)
   input.value=p.player;el('clear').hidden=false
   busy(false);render(true,true)
  }catch(e){
@@ -114,6 +114,7 @@ async function lookup(id,update=false){
   else if(id&&await saved(id).catch(()=>null))modal('暂时无法更新','<p>'+esc(message)+'</p><div class="modBtns">'+button('fallback','查看已保存的战报','archive','primary')+'</div>')
  }finally{if(active===a){busy(false);active=null}}
 }
+function initialMode(data){return data.rows.some(isHex)?'hex':'all'}
 function filtered(){
  return pickPeriod(pickMode(p.rows,scope),period)
 }
@@ -178,7 +179,7 @@ async function archives(){
 }
 async function use(data,keep=true){
  if(!data){toast('该记录已失效');return}
- close();active?.abort();active=null;busy(false);stored=keep;p=data;tab=0;period='all';scope='all';clearError();input.value=p.player;el('clear').hidden=false;render(true,true)
+ close();active?.abort();active=null;busy(false);stored=keep;p=data;tab=0;period='all';scope=initialMode(p);clearError();input.value=p.player;el('clear').hidden=false;render(true,true)
 }
 async function importFile(f){
  if(!f)return
@@ -286,10 +287,11 @@ for(let span of document.querySelectorAll('[data-ico]'))span.outerHTML=ico(span.
 let DB
 try{
  DB=await (await fetch('assets/catalog.json')).json()
- setDb(DB);openDemo(false)
- if(local){await check();if(cred==='rights')connection()}
+ setDb(DB);openDemo(false);input.disabled=false
  portal.init()
+ if(local){await check();if(cred==='rights')connection()}
 }catch(e){
+ el('cloudHint').innerHTML='加载失败，请检查网络后 <a href="">重新加载</a>。'
  el('panel').innerHTML=blank('资料加载失败','请刷新页面后再试。','circle-alert')
  console.error(e)
 }

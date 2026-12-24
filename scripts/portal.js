@@ -17,6 +17,15 @@ export function setupPortal(ui){
  const {modal,close,toast,check,msgs,connection,cred,archives,focus}=ui
  Object.assign(msgs,matches)
  let peer=local?null:session(),desktop=null,code='',lastId=undefined,joining=null
+ const readQr=()=>{
+  if(local)return false
+  const match=/^#pair=([2-9A-HJ-NP-Z]{26})$/.exec(location.hash)
+  if(!match)return false
+  code=match[1]
+  try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+  return true
+ }
+ readQr()
  const popup=()=>el('dialog').open
  const dialogActive=id=>!!el(id)&&popup()
  function clearPeer(){peer=null;try{sessionStorage.removeItem(sessionKey)}catch{};repaint()}
@@ -36,12 +45,8 @@ export function setupPortal(ui){
  function init(){
   repaint()
   if(!local){
-   const m=/^#pair=([2-9A-HJ-NP-Z]{26})$/.exec(location.hash)
-   if(m){
-    try{history.replaceState(null,'',location.pathname+location.search)}catch{}
-    code=m[1]
-    if(!peer)connect()
-   }
+   if(code)connect()
+   addEventListener('hashchange',()=>{if(readQr()&&!joining)connect()})
    setInterval(()=>{if(peer&&peer.expires<=Date.now()){clearPeer();toast(matches.pair_expired)}},15000)
   }else{
    addEventListener('pagehide',disconnectHost)
@@ -106,13 +111,17 @@ export function setupPortal(ui){
  function connect(){
   if(local)return localPair()
   if(peer&&peer.expires>Date.now()){
+   if(code){
+    modal('改用新电脑？','<p>这个标签页已配对。更换时会先断开原配对，再由你确认新的配对码。</p><div class="modBtns">'+button('keepPeer','保留原配对')+button('replacePeer','更换电脑','plug-zap','primary')+'</div>')
+    return
+   }
    modal('管理配对','<div class="infoBlock">'+ico('plug-zap',24)+'<div><strong>游戏电脑已配对</strong><p>有效至 '+t(peer.expires)+'（北京时间）。保留此标签页，游戏电脑需保持在线。</p></div></div><div class="modBtns">'+button('unpair','断开配对','unplug')+button('self','我的战报','user-round','primary')+'</div>')
    return
   }
   const resume=lastId===undefined?'确认配对':'配对并查询'
   modal('配对 WeGame 游戏电脑','<p class="pairLead">电脑和手机可以使用不同的网络，无需注册网站账号。</p>'+
    '<ol class="steps"><li>电脑上用 QQ 登录 WeGame，启动国服英雄联盟进入大厅。</li><li>下载并解压连接器，双击「启动海斗档案.cmd」，按提示授权只读查询。</li><li>在电脑本机页面点击「异地配对」，扫码或输入一次性配对码。</li></ol>'+
-   '<div class="modBtns">'+dl+'</div>'+
+   '<div class="modBtns getCompanion">'+dl+button('copyLink','复制下载链接','copy')+'</div><p id="copyNote" role="status"></p>'+
    '<label class="pairInput">配对码<input id="joinCode" value="'+esc(code)+'" maxlength="36" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="26 位，可直接粘贴"></label>'+
    '<p class="muted">仅输入自己电脑生成的码。配对后，通过 ppng.io 传送加密的游戏 ID 与战报，最长 6 小时。保持两端页面打开。</p>'+
    '<p class="bad" role="alert" id="joinError"></p><div class="modBtns">'+button('palm','改用掌盟截图','image')+button('join',''+resume,'plug-zap','primary')+'</div>')
@@ -128,7 +137,7 @@ export function setupPortal(ui){
   b.disabled=true;const before=b.innerHTML;b.textContent='正在配对…';error.textContent=''
   try{
    const s=await join(val,ctrl.signal)
-   if(!dialogActive('joinCode')||ctrl.signal.aborted)return
+   if(!dialogActive('joinCode')||ctrl.signal.aborted){leave(s).catch(()=>{});return}
    peer=s;try{sessionStorage.setItem(sessionKey,JSON.stringify(s))}catch{}
    const resume=lastId;lastId=undefined
    repaint();close();toast('已配对，请保持两端页面打开。')
@@ -161,6 +170,15 @@ export function setupPortal(ui){
  }
  return {init,connect,remote,help,problem,disconnectHost,
   actions:{localPair,offer,join:joinPC,async copyCode(){if(!desktop?.code)return;try{await navigator.clipboard.writeText(desktop.code);toast('配对码已复制。请勿分享给其他人。')}catch{toast('请选中配对码长按复制。')}},
+  async copyLink(){
+   const a=el('dialogInner').querySelector('a[download]'),note=el('copyNote')
+   if(!a||!note)return
+   const link=a.href
+   try{await navigator.clipboard.writeText(link);note.textContent='已复制，可在自己的 Windows 电脑上打开。'}
+   catch{note.textContent=link}
+  },
+  keepPeer(){code='';close()},
+  replacePeer(){const old=peer;clearPeer();lastId=undefined;leave(old).catch(()=>{});connect()},
   unpair(){const s=peer;clearPeer();lastId=undefined;close();leave(s).catch(()=>{});toast('本机已断开。')},
   stopHost(){disconnectHost();close();toast('已停止接收手机查询。')}}
  }

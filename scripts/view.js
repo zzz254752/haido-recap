@@ -42,7 +42,7 @@ export function header(p,s,tab,period,stored,scope='all',visible=p.rows){
  '<div class="details"><span>'+esc(region(p.region))+'</span><i>·</i><span>'+datesLabel+'</span>'+(p.source==='demo'?'<i>·</i><span>虚构对局</span>':'')+'</div></div>'+
  '<div class="acts">'+(p.source==='demo'?'':button('save',stored?'已存档':'存到本机',stored?'bookmark-check':'bookmark','toolbtn'))+(s?button('story','播放战报','circle-play','toolbtn play'):'')+button('share','导出','download','toolbtn')+'</div></div>'+
  '<div class="scopeLine"><div class="choices">'+choose('queue','游戏模式',scopes,scope,'swords')+choose('period','统计范围',periods.concat(months),period,'calendar-range')+'</div>'+
- '<button class="sourceBtn '+(p.partial||p.cap?'warn':'')+'" data-act="coverage" title="查看来源与统计范围">'+ico(p.partial||p.cap?'info':'circle-check',16)+'<span>'+summary+'</span><em></em>共 '+fmt(visible.length)+' 场 · 计入 '+fmt(s?.n||0)+' 场'+ico('chevron-right',15)+'</button></div>'+
+ '<button class="sourceBtn '+(p.partial||p.cap?'warn':'')+'" data-act="coverage" title="查看来源与统计范围">'+ico(p.partial||p.cap?'info':'circle-check',16)+'<span>'+summary+'</span><em></em>'+(visible.length===p.rows.length?'共 '+fmt(visible.length)+' 场':'已选 '+fmt(visible.length)+' / '+fmt(p.rows.length)+' 场')+' · 计入 '+fmt(s?.n||0)+' 场'+ico('chevron-right',15)+'</button></div>'+
  '<div class="tabs"><div id="tablist" role="tablist" aria-label="战报章节">'+tabs.map(([t,i],k)=>'<button role="tab" data-tab="'+k+'" aria-selected="'+(tab===k)+'" class="'+(tab===k?'selected':'')+'">'+ico(i,17)+t+'</button>').join('')+'</div>'+(p.source==='live'?button('refresh','更新战绩','refresh-cw','refresh'):p.source==='demo'?button('focus','查我的 ID','search','refresh'):'')+'</div>'
 }
 const wave=(vals,color,uid)=>{

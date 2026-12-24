@@ -104,13 +104,13 @@ export function setupPalm(ui){
    '<details class="shotText" '+(openText?'open':'')+'><summary>粘贴或修改战绩文字</summary><textarea maxlength="32000" id="shotRaw" aria-label="战绩文字" placeholder="胜利 阿狸 12/4/19&#10;失败 提莫 3/8/10">'+esc(source)+'</textarea><button class="subbtn" data-act="palmParse">按文字重新识别</button></details>'+
    '<datalist id="heroList">'+Object.values(db()?.champ||{}).map(c=>'<option value="'+esc(c[0])+'">'+esc(c[2])+'</option>').join('')+'</datalist>'+
    '<div class="shotSub"><strong id="shotNum"></strong><span>击杀 / 死亡 / 助攻</span></div><div id="shotRows"></div><p role="alert" class="bad" id="palmErr">'+esc(msg)+'</p>'+
-   '<div class="modBtns"><button class="subbtn" data-act="palmAdd">＋ 添加一场</button>'+button('palmPick','追加截图','image')+button('palmDone','生成总结','sparkles','primary')+'</div></div>',true)
+   '<div class="modBtns shotActions"><button class="subbtn" data-act="palmAdd">＋ 添加一场</button>'+button('palmPick','追加截图','image')+button('palmDone','生成总结','sparkles','primary')+'</div></div>',true)
   drawRows()
  }
  function summary(){
   const doc=savedDoc,s=palmStats(doc.rows)
   draft=false
-  modal(doc.player?esc(doc.player)+' 的海斗总结':'我的海斗总结',renderResult(s,db())+'<div class="modBtns">'+button('palmPoster','保存海报','image','primary')+button('palmSave','存到本机','bookmark')+button('palmEdit','修改记录','list')+button('palmExport','导出文件','download')+'</div><p class="muted" id="saveNote">海报默认隐藏游戏 ID，战绩文件会包含填写的 ID。</p>',true)
+  modal(doc.player?esc(doc.player)+' 的海斗总结':'我的海斗总结',renderResult(s,db())+'<div class="modBtns shotActions">'+button('palmPoster','保存海报','image','primary')+button('palmSave','存到本机','bookmark')+button('palmEdit','修改记录','list')+button('palmExport','导出文件','download')+'</div><p class="muted" id="saveNote">海报默认隐藏游戏 ID，战绩文件会包含填写的 ID。</p>',true)
  }
  function showList(){
   const files=archiveList()
@@ -131,20 +131,34 @@ export function setupPalm(ui){
   const version=++ticket
   modal('正在识别掌盟战绩','<div class="busyBox">'+ico('loader-circle',28)+'<div><h3 id="palmProgress">准备本机识别组件</h3><p>请保持此页面打开，截图不会上传。</p><progress id="ocrProgress" max="100" aria-label="识别进度"></progress></div></div><div class="modBtns">'+button('palmCancel','停止识别')+'</div>')
   const ready=()=>ticket===version&&el('dialog').open&&el('palmProgress')
+  const initialCount=urls.length
   let index=0,before=rows.length,err=''
   try{
    const {default:Tesseract}=await import('../ocr/tesseract.esm.min.js')
    const base=new URL('ocr/',document.baseURI).href
-   const engine=await Tesseract.createWorker(['chi_sim','eng'],1,{
+   if(!ready())return
+   let cancel,watchdog,abandoned=false
+   const failure=new Promise((_,reject)=>{cancel=()=>reject(Error('init'));watchdog=setTimeout(cancel,120000)})
+   const starting=Tesseract.createWorker(['chi_sim','eng'],1,{
     workerPath:base+'worker.min.js',corePath:base+'tesseract-core-lstm.wasm.js',langPath:base,
-    workerBlobURL:false,cacheMethod:'none',logger:msg=>{
+    workerBlobURL:false,cacheMethod:'none',errorHandler:()=>cancel(),logger:msg=>{
      if(!ready())return
+     const labels={'loading tesseract core':'正在加载识别引擎','loading language traineddata':'正在准备中文和数字识别','initializing api':'正在启动识别'}
+     if(labels[msg.status]){
+      el('palmProgress').textContent=labels[msg.status]
+      el('ocrProgress').removeAttribute('value')
+     }
      if(msg.status==='recognizing text'){
       el('palmProgress').textContent='识别第 '+(index+1)+' / '+batch.length+' 张'
       el('ocrProgress').value=Math.round(100*(index+msg.progress)/batch.length)
      }
     }
    })
+   starting.then(e=>{if(abandoned)e.terminate().catch(()=>{})},()=>{})
+   let engine
+   try{engine=await Promise.race([starting,failure])}
+   catch(e){abandoned=true;throw e}
+   finally{clearTimeout(watchdog)}
    if(!ready()){await engine.terminate();return}
    worker=engine
    await engine.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'})
@@ -171,7 +185,14 @@ export function setupPalm(ui){
     }
     index++
    }
-  }catch{err='图片未能完整识别，请对照原图补录，或粘贴手机提取的文字。'}
+  }catch{
+   err='未能完整识别，已保留选中的截图。请对照原图补录或粘贴手机提取的文字。'
+   if(ready())for(const file of batch.slice(index)){
+    if(urls.length>=20)break
+    if(file===batch[index]&&urls.length>initialCount+index)continue
+    urls.push(URL.createObjectURL(file));scans++
+   }
+  }
   finally{if(ticket===version){worker?.terminate().catch(()=>{});worker=null}}
   if(!ready())return
   if(!err&&rows.length===before)err='没有读到新的击杀 / 死亡 / 助攻，请对照原图手动填写。'

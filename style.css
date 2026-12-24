@@ -175,3 +175,29 @@ footer .footTools button{font-size:.88rem}
 }
 @media(max-width:380px){#dialog.wide #dialogInner{padding:20px 14px}.shotStats>div{padding:11px 6px}.shotStats small{font-size:.77rem}.shortcuts{gap:.53rem}}
 
+
+#cloudHint a{color:#9dfaf1;text-underline-offset:3px;text-decoration:underline}
+#lookup :disabled{cursor:wait}
+#copyNote{color:var(--aqua);overflow-wrap:anywhere}
+#copyNote:empty{display:none}
+#dialog .getCompanion{align-items:center;gap:8px 14px}
+#dialog .getCompanion [data-act="copyLink"]{color:#bdceff;padding:5px}
+#palmForm #palmErr{scroll-margin-bottom:78px}
+#dialog .shotActions{margin-top:14px}
+@media(max-width:710px){
+ #dialog .shotActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #dialog .shotActions>*{padding:9px 7px;text-align:center;justify-content:center}
+ #dialog .shotActions .primary{grid-column:1/-1;grid-row:1}
+ #dialog .shotActions [data-act=palmEdit]{grid-column:2;grid-row:2}
+ #dialog .shotActions [data-act=palmExport]{grid-column:1/-1}
+ #dialog .getCompanion{margin-top:11px;gap:4px 12px}
+ #dialog .getCompanion :is(a,button){font-size:.84rem}
+ #dialog .getCompanion a{padding:8px 10px}
+ #dialog .getCompanion [data-act="copyLink"]{min-height:36px}
+ #shotRows{max-height:min(34vh,290px)}
+}
+@media(max-width:375px){
+ #dialog .shotActions>*{font-size:.84rem}
+ #dialog .sourceBtn{flex-wrap:wrap}
+}
+
